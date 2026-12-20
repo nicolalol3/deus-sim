@@ -1,0 +1,7 @@
+{
+  "name": "deus-sim",
+  "private": true,
+  "type": "module",
+  "description": "Combat simulator for classless level 60 characters of the Deus server",
+  "scripts": { "start": "node serve.js" }
+}

@@ -1,0 +1,9 @@
+# The programs; the page uses web/deussim.wasm.gz.
+/deussim
+/deuswasm
+*.exe
+web/deussim.wasm
+node_modules
+.DS_Store
+.idea
+*.code-workspace

@@ -1,0 +1,104 @@
+syntax = "proto3";
+package proto;
+
+option go_package = "./proto";
+
+import "common.proto";
+import "hunter.proto";
+import "mage.proto";
+import "paladin.proto";
+import "rogue.proto";
+import "shaman.proto";
+import "warlock.proto";
+
+// A character which learned abilities and talents from any class.
+message Classless {
+	enum AttackStyle {
+		Melee = 0;
+		Ranged = 1;
+		Caster = 2;
+	}
+	enum Form {
+		NoForm = 0;
+		Cat = 1;
+		Bear = 2;
+		Moonkin = 3;
+		Shadowform = 4;
+	}
+	enum Stance {
+		NoStance = 0;
+		Battle = 1;
+		Defensive = 2;
+		Berserker = 3;
+	}
+
+	// An effect of an item, such as a trinket, an enchant or a rune.
+	message ItemEffect {
+		enum Trigger {
+			Use = 0;
+			Hit = 1; // Weapon hits, melee and ranged.
+			WeaponCrit = 2;
+			Spell = 3; // Harmful spells.
+			SpellCrit = 4;
+			Heal = 5;
+			Cast = 6;
+		}
+		string name = 1;
+		Trigger trigger = 2;
+		// Stats gained while the effect is active.
+		repeated double stats = 3;
+		double duration = 4;
+		int32 max_stacks = 5;
+		// Cooldown of an effect on use, internal cooldown of the others.
+		double cooldown = 6;
+		// Chance to trigger, from 0 to 1. Procs per minute win over it.
+		double chance = 7;
+		double ppm = 8;
+		double damage_min = 9;
+		double damage_max = 10;
+		SpellSchool school = 11;
+		double mana = 12;
+		int32 extra_attacks = 13;
+	}
+
+	message Options {
+		// Learned abilities and talents, by name.
+		repeated string abilities = 1;
+		// Deus racial traits, by name.
+		repeated string racials = 2;
+		// Every socketed glyph, by name.
+		repeated string glyphs = 3;
+
+		AttackStyle attack_style = 4;
+		Form form = 5;
+		Stance stance = 6;
+		bool tank = 7;
+
+		Hunter.Options hunter = 10;
+		Mage.Options mage = 11;
+		Rogue.Options rogue = 13;
+		Warlock.Options warlock = 14;
+		ShamanTotems totems = 15;
+		ShamanShield shaman_shield = 16;
+		ShamanImbue imbue_mh = 17;
+		ShamanImbue imbue_oh = 18;
+		PaladinSeal seal = 19;
+		bool use_seal = 20;
+		PaladinAura aura = 21;
+		bool inner_fire = 22;
+		bool righteous_fury = 23;
+		double ammo_dps = 24;
+		double base_mana = 25;
+		double ap_per_strength = 26;
+		double ap_per_agility = 27;
+		double rap_per_agility = 28;
+		double raptures_per_minute = 29;
+		repeated ItemEffect item_effects = 30;
+		bool mana_potion = 31;
+		bool rage_potion = 32;
+
+		// Choices without a field of their own: earthliving, rockbiter, sealofwisdom, darkintent.
+		repeated string extras = 33;
+	}
+	Options options = 1;
+}

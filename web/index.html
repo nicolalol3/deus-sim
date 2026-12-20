@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deus Sim</title>
+<meta name="description" content="Combat simulator for classless level 60 builds of the Deus server">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23257de0'/><path d='M4 12V8M8 12V4M12 12V6' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+	<h1>Deus Sim</h1>
+	<p>Any classless level 60 build: damage, healing or threat. Everything runs on your computer.</p>
+	<nav><button id="ai" class="quiet">Copy for an AI</button><button id="share" class="quiet">Copy link</button><button id="reset" class="quiet">Start over</button></nav>
+</header>
+<main>
+	<div id="form" aria-label="Simulation settings"></div>
+	<div id="side">
+		<section id="run" class="card">
+			<div class="row">
+				<button id="go" class="main" disabled>Loading…</button>
+				<button id="stop" hidden>Stop</button>
+				<label class="check"><input type="checkbox" id="weights"> Stat values</label>
+			</div>
+			<div id="progress" hidden><progress max="1" value="0"></progress><span role="status"></span></div>
+		</section>
+		<div id="results" aria-live="polite"></div>
+	</div>
+</main>
+<footer>
+	<p>Based on <a href="https://github.com/wowsims/wotlk">WoWSims WotLK</a> (MIT licence). Not affiliated with Deus or Blizzard. Values which are not known from the server are estimates: compare builds with each other more than with a damage meter.</p>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

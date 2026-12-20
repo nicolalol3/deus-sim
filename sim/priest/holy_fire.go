@@ -1,0 +1,72 @@
+package priest
+
+import (
+	"time"
+
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
+func (priest *Priest) RegisterHolyFireSpell() {
+	hasGlyph := priest.HasMajorGlyph(proto.PriestMajorGlyph_GlyphOfSmite)
+
+	priest.HolyFire = priest.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: 48135},
+		SpellSchool: core.SpellSchoolHoly,
+		ProcMask:    core.ProcMaskSpellDamage,
+		Flags:       core.SpellFlagAPL,
+
+		ManaCost: core.ManaCostOptions{
+			BaseCost: 0.11,
+		},
+		Cast: core.CastConfig{
+			DefaultCast: core.Cast{
+				GCD:      core.GCDDefault,
+				CastTime: time.Millisecond*2000 - time.Millisecond*time.Duration(core.ByRank(priest.Talents.DivineFury, 200, 500)),
+			},
+			CD: core.Cooldown{
+				Timer:    priest.NewTimer(),
+				Duration: time.Second * 10,
+			},
+		},
+
+		BonusCritRating:  core.ByRank(priest.Talents.HolySpecialization, 2, 5) * core.CritRatingPerCritChance,
+		DamageMultiplier: 1 + 0.05*float64(priest.Talents.SearingLight),
+		CritMultiplier:   priest.DefaultSpellCritMultiplier(),
+		ThreatMultiplier: 1 - []float64{0, .07, .14, .20}[priest.Talents.SilentResolve],
+
+		Dot: core.DotConfig{
+			Aura: core.Aura{
+				Label: "HolyFire",
+				OnGain: func(aura *core.Aura, sim *core.Simulation) {
+					if hasGlyph {
+						priest.Smite.DamageMultiplier *= 1.2
+					}
+				},
+				OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+					if hasGlyph {
+						priest.Smite.DamageMultiplier /= 1.2
+					}
+				},
+			},
+			NumberOfTicks: 7,
+			TickLength:    time.Second * 1,
+			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
+				dot.SnapshotBaseDamage = 18 + 0.0529*dot.Spell.SpellPower()
+				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
+			},
+			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+			},
+		},
+
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			baseDamage := sim.Roll(639, 811) + 0.65*spell.SpellPower()
+			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
+			if result.Landed() {
+				spell.Dot(target).Apply(sim)
+			}
+			spell.DealDamage(sim, result)
+		},
+	})
+}
